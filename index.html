@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protection Civile de la Dordogne</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bleu: #1b2d5b;
+    --bleu-d: #142248;
+    --orange: #E8610A;
+    --orange-l: #ff7b2a;
+    --blanc: #ffffff;
+    --bleu-c: #4a6fa5;
+    --gris: #f0f4fb;
+    --gris-2: #e4eaf5;
+    --texte: #1b2d5b;
+    --texte-s: #5a7099;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--gris);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 60px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Bandeau header bleu marine en haut */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 260px;
+    background: linear-gradient(160deg, #1b2d5b 0%, #243d7a 100%);
+    z-index: 0;
+    border-radius: 0 0 40px 40px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 48px 0 40px;
+  }
+
+  .logo-wrap {
+    width: 96px; height: 96px;
+    background: var(--orange);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 4px 20px rgba(232,97,10,0.4);
+  }
+
+  .logo-wrap svg { width: 58px; height: 58px; }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--blanc);
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .header h1 span { color: #ffa55e; }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 8px;
+    font-weight: 400;
+  }
+
+  /* ── LINKS ── */
+  .links { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+
+  .link-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    text-align: left;
+  }
+  .link-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(27,45,91,0.15); }
+  .link-btn:active { transform: translateY(0); }
+
+  .link-btn .icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .link-btn .label { flex: 1; color: var(--texte); }
+  .link-btn .arrow { font-size: 18px; opacity: 0.4; color: var(--texte); }
+
+  .btn-primary {
+    background: var(--orange);
+    color: var(--blanc);
+    box-shadow: 0 4px 16px rgba(232,97,10,0.3);
+  }
+  .btn-primary .icon { background: rgba(255,255,255,0.25); }
+  .btn-primary .label { color: white; }
+  .btn-primary .arrow { color: white; opacity: 0.8; }
+
+  .btn-secondary {
+    background: var(--blanc);
+    color: var(--texte);
+    border: 1.5px solid var(--gris-2);
+    box-shadow: 0 2px 8px rgba(27,45,91,0.07);
+  }
+  .btn-secondary .icon { background: #eef2fb; }
+
+  .btn-quiz {
+    background: var(--bleu);
+    color: var(--blanc);
+    box-shadow: 0 4px 16px rgba(27,45,91,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-quiz::before {
+    content: 'NOUVEAU';
+    position: absolute;
+    top: 10px; right: -22px;
+    background: var(--orange);
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 2px 28px;
+    transform: rotate(35deg);
+  }
+  .btn-quiz .icon { background: rgba(255,255,255,0.15); }
+  .btn-quiz .label { color: white; }
+  .btn-quiz .arrow { color: white; opacity: 0.6; }
+
+  /* ── QUIZ ── */
+  .quiz-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(240,244,251,0.98);
+    z-index: 100;
+    overflow-y: auto;
+    padding: 20px 16px 40px;
+  }
+  .quiz-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+
+  .quiz-box {
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-top: 16px;
+  }
+  .quiz-title { font-size: 18px; font-weight: 700; color: var(--texte); }
+  .quiz-close {
+    width: 36px; height: 36px;
+    background: var(--gris-2);
+    border: none;
+    border-radius: 50%;
+    color: var(--texte);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--gris-2);
+    border-radius: 3px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--orange);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--orange);
+    margin-bottom: 8px;
+  }
+
+  .step h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--texte);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .step p {
+    font-size: 13px;
+    color: var(--texte-s);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option {
+    padding: 14px 18px;
+    background: var(--blanc);
+    border: 1.5px solid var(--gris-2);
+    border-radius: 12px;
+    color: var(--texte);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Poppins', sans-serif;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 4px rgba(27,45,91,0.06);
+  }
+  .option:hover {
+    background: #fff5ef;
+    border-color: var(--orange);
+    transform: translateX(4px);
+  }
+  .option.selected {
+    background: #fff5ef;
+    border-color: var(--orange);
+    color: var(--texte);
+  }
+  .option .opt-icon {
+    width: 32px; height: 32px;
+    background: #eef2fb;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Multi-select */
+  .option.multi { position: relative; }
+  .option.multi.selected::after {
+    content: '✓';
+    position: absolute;
+    right: 16px;
+    color: var(--orange);
+    font-weight: 800;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .btn-back {
+    padding: 14px 20px;
+    background: var(--blanc);
+    border: 1.5px solid var(--gris-2);
+    border-radius: 12px;
+    color: var(--texte);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-next {
+    flex: 1;
+    padding: 14px;
+    background: var(--orange);
+    border: none;
+    border-radius: 12px;
+    color: var(--blanc);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(232,97,10,0.3);
+  }
+  .btn-next:hover { background: var(--orange-l); }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+  /* Formulaire */
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texte-s);
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--blanc);
+    border: 1.5px solid var(--gris-2);
+    border-radius: 12px;
+    color: var(--texte);
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    box-shadow: 0 1px 4px rgba(27,45,91,0.06);
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(232,97,10,0.1);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  /* Score card */
+  .score-card {
+    background: var(--blanc);
+    border: 1.5px solid #ffd4b8;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(232,97,10,0.1);
+  }
+  .score-emoji { font-size: 48px; margin-bottom: 8px; }
+  .score-title { font-size: 18px; font-weight: 700; color: var(--orange); margin-bottom: 4px; }
+  .score-text { font-size: 13px; color: var(--texte-s); line-height: 1.5; }
+
+  /* Résultat */
+  .result-tag {
+    display: inline-block;
+    background: #fff5ef;
+    border: 1px solid #ffd4b8;
+    color: var(--orange);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  /* Succès */
+  .success-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .success-icon { font-size: 64px; margin-bottom: 16px; }
+  .success-screen h2 { font-size: 24px; font-weight: 800; color: var(--texte); margin-bottom: 12px; }
+  .success-screen p { font-size: 14px; color: var(--texte-s); line-height: 1.6; margin-bottom: 24px; }
+  .success-close {
+    padding: 14px 32px;
+    background: var(--orange);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 4px 12px rgba(232,97,10,0.3);
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--gris-2);
+  }
+  .footer p { font-size: 12px; color: var(--texte-s); }
+  .footer a { color: var(--orange); text-decoration: none; }
+
+  /* Réseaux */
+  .socials {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .social-btn {
+    width: 44px; height: 44px;
+    background: var(--blanc);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1.5px solid var(--gris-2);
+    box-shadow: 0 1px 4px rgba(27,45,91,0.06);
+  }
+  .social-btn:hover { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(232,97,10,0.15); }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    color: var(--texte-s);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gris-2);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    background: linear-gradient(160deg, #1b2d5b 0%, #243d7a 100%);
+    border-radius: 0 0 32px 32px;
+    padding: 48px 24px 40px;
+    text-align: center;
+    margin: 0 -16px 24px;
+    overflow: hidden;
+  }
+  .hero-bg-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 50%, rgba(232,97,10,0.15) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.04) 0%, transparent 40%);
+  }
+  .hero-inner { position: relative; z-index: 1; }
+  .logo-wrap {
+    width: 90px; height: 90px;
+    background: var(--orange);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 0 0 6px rgba(232,97,10,0.25), 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .logo-wrap svg { width: 54px; height: 54px; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(232,97,10,0.2);
+    border: 1px solid rgba(232,97,10,0.4);
+    color: #ffa55e;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 20px;
+    padding: 4px 14px;
+    margin-bottom: 12px;
+    letter-spacing: 0.03em;
+  }
+  .hero h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: white;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hero h1 span { color: #ffa55e; }
+  .hero-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .tag {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.85);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  /* ── STATS BAND ── */
+  .stats-band {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(27,45,91,0.08);
+    border: 1px solid var(--gris-2);
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--bleu);
+    line-height: 1;
+  }
+  .stat-num span {
+    font-size: 16px;
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .stat-label { font-size: 11px; color: var(--texte-s); margin-top: 4px; font-weight: 500; }
+  .stat-sep { width: 1px; height: 40px; background: var(--gris-2); }
+
+  /* ── SECTION BLOCK ── */
+  .section-block { margin-bottom: 20px; }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--texte-s);
+    margin-bottom: 12px;
+    padding-left: 4px;
+  }
+
+  /* ── LINK CARDS ── */
+  .link-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    text-decoration: none;
+    margin-bottom: 10px;
+    transition: transform 0.18s, box-shadow 0.18s;
+    cursor: pointer;
+    border: none;
+    width: 100%;
+  }
+  .link-card:hover { transform: translateY(-2px); }
+  .link-card:active { transform: translateY(0); }
+
+  .link-card.primary {
+    background: var(--orange);
+    box-shadow: 0 4px 16px rgba(232,97,10,0.3);
+  }
+  .link-card.primary:hover { box-shadow: 0 8px 24px rgba(232,97,10,0.4); }
+  .link-card.primary .lc-title { color: white; font-size: 15px; font-weight: 700; }
+  .link-card.primary .lc-sub { color: rgba(255,255,255,0.75); font-size: 12px; }
+  .link-card.primary .lc-icon {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .link-card.primary .lc-arrow { color: rgba(255,255,255,0.7); font-size: 18px; }
+
+  .link-card.secondary {
+    background: white;
+    border: 1.5px solid var(--gris-2);
+    box-shadow: 0 2px 8px rgba(27,45,91,0.06);
+  }
+  .link-card.secondary:hover { border-color: var(--orange); box-shadow: 0 6px 20px rgba(27,45,91,0.1); }
+  .link-card.secondary .lc-title { color: var(--texte); font-size: 15px; font-weight: 600; }
+  .link-card.secondary .lc-sub { color: var(--texte-s); font-size: 12px; }
+  .link-card.secondary .lc-icon {
+    width: 44px; height: 44px;
+    background: #eef2fb;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .link-card.secondary .lc-arrow { color: var(--texte-s); font-size: 18px; }
+
+  .lc-content { flex: 1; }
+  .lc-arrow { flex-shrink: 0; }
+
+  /* ── QUIZ CTA ── */
+  .quiz-cta {
+    background: linear-gradient(135deg, #1b2d5b 0%, #243d7a 100%);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s;
+    box-shadow: 0 4px 20px rgba(27,45,91,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-cta::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(232,97,10,0.2) 0%, transparent 70%);
+  }
+  .quiz-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(27,45,91,0.35); }
+  .quiz-cta-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .quiz-cta-icon {
+    font-size: 32px;
+    width: 52px; height: 52px;
+    background: rgba(232,97,10,0.2);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .quiz-cta-title { font-size: 15px; font-weight: 700; color: white; margin-bottom: 3px; }
+  .quiz-cta-sub { font-size: 11px; color: rgba(255,255,255,0.6); }
+  .quiz-cta-btn {
+    background: var(--orange);
+    color: white;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── MISSIONS GRID ── */
+  .missions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mission-card {
+    background: white;
+    border: 1.5px solid var(--gris-2);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(27,45,91,0.05);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .mission-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+  .mission-icon { font-size: 28px; margin-bottom: 8px; }
+  .mission-title { font-size: 13px; font-weight: 700; color: var(--texte); margin-bottom: 4px; }
+  .mission-desc { font-size: 11px; color: var(--texte-s); line-height: 1.4; }
+
+  /* ── TÉMOIGNAGE ── */
+  .temoignage-block {
+    background: linear-gradient(135deg, #fff5ef, #fff);
+    border: 1.5px solid #ffd4b8;
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .temo-quote {
+    font-size: 60px;
+    color: var(--orange);
+    line-height: 0.6;
+    font-family: Georgia, serif;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+  .temo-text {
+    font-size: 14px;
+    color: var(--texte);
+    line-height: 1.6;
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+  .temo-author { font-size: 12px; font-weight: 600; color: var(--orange); }
+
+  /* ── SOCIALS RICH ── */
+  .socials-rich { display: flex; flex-direction: column; gap: 10px; }
+  .social-rich-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    text-decoration: none;
+    background: white;
+    border: 1.5px solid var(--gris-2);
+    box-shadow: 0 2px 8px rgba(27,45,91,0.06);
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .social-rich-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(27,45,91,0.1); }
+  .srb-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .insta .srb-icon { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+  .fb .srb-icon { background: #1877f2; }
+  .srb-content { flex: 1; }
+  .srb-name { font-size: 14px; font-weight: 600; color: var(--texte); }
+  .srb-handle { font-size: 12px; color: var(--texte-s); }
+  .srb-follow {
+    background: var(--gris);
+    border: 1px solid var(--gris-2);
+    color: var(--texte);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ── CONTACT ── */
+  .contact-block {
+    background: var(--bleu);
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(27,45,91,0.2);
+  }
+  .contact-title { font-size: 18px; font-weight: 700; color: white; margin-bottom: 8px; }
+  .contact-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 20px; line-height: 1.5; }
+  .contact-btn {
+    display: block;
+    background: var(--orange);
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    transition: background 0.2s;
+    box-shadow: 0 4px 12px rgba(232,97,10,0.4);
+  }
+  .contact-btn:hover { background: var(--orange-l); }
+  .contact-btn-outline {
+    display: block;
+    background: transparent;
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .contact-btn-outline:hover { border-color: rgba(255,255,255,0.5); color: white; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 24px 0 12px;
+    border-top: 1px solid var(--gris-2);
+  }
+  .footer-logo { margin-bottom: 10px; }
+  .footer p { font-size: 12px; color: var(--texte-s); line-height: 1.8; }
+  .footer a { color: var(--orange); text-decoration: none; }
+
+</style>
+</head>
+<body>
+
+<!-- ── PAGE PRINCIPALE ── -->
+<div class="container" id="main-page">
+
+  <!-- HERO HEADER -->
+  <div class="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-inner">
+      <div class="logo-wrap">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="48" fill="#E8610A"/>
+          <polygon points="50,14 87,76 13,76" fill="none" stroke="#1b2d5b" stroke-width="7"/>
+          <polygon points="50,22 81,72 19,72" fill="#1b2d5b"/>
+          <polygon points="50,34 70,66 30,66" fill="white"/>
+        </svg>
+      </div>
+      <div class="hero-badge">🔶 Dordogne · Périgord</div>
+      <h1>Protection Civile<br><span>de la Dordogne</span></h1>
+      <p class="hero-sub">Aider · Secourir · Former</p>
+      <div class="hero-tags">
+        <span class="tag">🤝 100% Bénévoles</span>
+        <span class="tag">📍 Dordogne</span>
+        <span class="tag">⏱️ Depuis 1965</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS BAND -->
+  <div class="stats-band">
+    <div class="stat">
+      <div class="stat-num">300<span>+</span></div>
+      <div class="stat-label">Activités en 2026</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat">
+      <div class="stat-num">89</div>
+      <div class="stat-label">Followers Instagram</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat">
+      <div class="stat-num">60<span>ans</span></div>
+      <div class="stat-label">D'engagement</div>
+    </div>
+  </div>
+
+  <!-- SECTION : LIENS PRINCIPAUX -->
+  <div class="section-block">
+    <div class="section-label">🌐 Nous découvrir</div>
+
+    <a href="https://dordogne.protection-civile.org" target="_blank" class="link-card primary">
+      <div class="lc-icon">🌐</div>
+      <div class="lc-content">
+        <div class="lc-title">Notre site officiel</div>
+        <div class="lc-sub">Tout sur la PC24 Dordogne</div>
+      </div>
+      <div class="lc-arrow">→</div>
+    </a>
+
+    <a href="https://dordogne.protection-civile.org/faire-du-benevolat/" target="_blank" class="link-card secondary">
+      <div class="lc-icon">🤝</div>
+      <div class="lc-content">
+        <div class="lc-title">Devenir bénévole</div>
+        <div class="lc-sub">Rejoins l'équipe dès aujourd'hui</div>
+      </div>
+      <div class="lc-arrow">→</div>
+    </a>
+
+    <a href="https://dordogne.protection-civile.org/nos-formations/" target="_blank" class="link-card secondary">
+      <div class="lc-icon">🎓</div>
+      <div class="lc-content">
+        <div class="lc-title">Nos formations</div>
+        <div class="lc-sub">PSC1, PSE1, PSE2 en Dordogne</div>
+      </div>
+      <div class="lc-arrow">→</div>
+    </a>
+  </div>
+
+  <!-- QUIZ CTA - HIGHLIGHT -->
+  <div class="quiz-cta" onclick="openQuiz()">
+    <div class="quiz-cta-left">
+      <div class="quiz-cta-icon">🎯</div>
+      <div>
+        <div class="quiz-cta-title">Suis-je fait(e) pour la PC24 ?</div>
+        <div class="quiz-cta-sub">Quiz · 7 questions · 2 minutes · Résultat immédiat</div>
+      </div>
+    </div>
+    <div class="quiz-cta-btn">Commencer →</div>
+  </div>
+
+  <!-- SECTION : NOS MISSIONS -->
+  <div class="section-block">
+    <div class="section-label">🚑 Nos missions</div>
+    <div class="missions-grid">
+      <div class="mission-card">
+        <div class="mission-icon">🚑</div>
+        <div class="mission-title">Postes de secours</div>
+        <div class="mission-desc">DPS sur événements sportifs, culturels et festifs en Dordogne</div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon">🤲</div>
+        <div class="mission-title">Soutien aux populations</div>
+        <div class="mission-desc">Aide en cas de catastrophe naturelle ou situation de crise</div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon">🎓</div>
+        <div class="mission-title">Formation secourisme</div>
+        <div class="mission-desc">PSC1, PSE1, PSE2 — Formez-vous aux gestes qui sauvent</div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon">🚐</div>
+        <div class="mission-title">Logistique & soutien</div>
+        <div class="mission-desc">Véhicules, matériel, centres d'hébergement d'urgence</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION : TÉMOIGNAGE -->
+  <div class="temoignage-block">
+    <div class="temo-quote">"</div>
+    <div class="temo-text">Rejoindre la Protection Civile, c'est choisir d'agir concrètement pour les autres. Chaque week-end sur le terrain a du sens.</div>
+    <div class="temo-author">— Un bénévole PC24, Périgueux</div>
+  </div>
+
+  <!-- SECTION : RÉSEAUX -->
+  <div class="section-block">
+    <div class="section-label">📱 Nous suivre</div>
+    <div class="socials-rich">
+      <a href="https://www.instagram.com/protectioncivile24" target="_blank" class="social-rich-btn insta">
+        <div class="srb-icon">📸</div>
+        <div class="srb-content">
+          <div class="srb-name">Instagram</div>
+          <div class="srb-handle">@protectioncivile24</div>
+        </div>
+        <div class="srb-follow">Suivre</div>
+      </a>
+      <a href="https://www.facebook.com" target="_blank" class="social-rich-btn fb">
+        <div class="srb-icon">📘</div>
+        <div class="srb-content">
+          <div class="srb-name">Facebook</div>
+          <div class="srb-handle">Protection Civile 24</div>
+        </div>
+        <div class="srb-follow">Suivre</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- SECTION : CONTACT -->
+  <div class="contact-block">
+    <div class="contact-title">📩 Une question ?</div>
+    <div class="contact-sub">Notre équipe est disponible pour répondre à toutes vos demandes</div>
+    <a href="mailto:communication@dordogne.protection-civile.org" class="contact-btn">
+      Nous contacter par email →
+    </a>
+    <a href="https://dordogne.protection-civile.org/contact/" target="_blank" class="contact-btn-outline">
+      Formulaire de contact →
+    </a>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-logo">
+      <svg viewBox="0 0 100 100" width="32" height="32" fill="none">
+        <circle cx="50" cy="50" r="48" fill="#E8610A"/>
+        <polygon points="50,14 87,76 13,76" fill="none" stroke="#1b2d5b" stroke-width="7"/>
+        <polygon points="50,22 81,72 19,72" fill="#1b2d5b"/>
+        <polygon points="50,34 70,66 30,66" fill="white"/>
+      </svg>
+    </div>
+    <p>© 2026 Protection Civile de la Dordogne</p>
+    <p><a href="https://dordogne.protection-civile.org">dordogne.protection-civile.org</a></p>
+    <p style="margin-top:8px;font-size:11px;color:#aaa;">Fédération Nationale agréée de Sécurité Civile</p>
+  </div>
+
+</div>
+
+<!-- ── QUIZ OVERLAY ── -->
+<div class="quiz-overlay" id="quiz-overlay">
+<div class="quiz-box">
+
+  <div class="quiz-header">
+    <div class="quiz-title">🎯 Suis-je fait pour la PC24 ?</div>
+    <button class="quiz-close" onclick="closeQuiz()">✕</button>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress" style="width:0%"></div>
+  </div>
+
+  <!-- ÉTAPE 1 -->
+  <div class="step active" id="step-1">
+    <div class="step-label">Question 1 / 7</div>
+    <h2>Quel est ton profil ?</h2>
+    <p>Dis-nous qui tu es pour qu'on puisse mieux t'orienter.</p>
+    <div class="options">
+      <button class="option" onclick="select(this,'q1','etudiant')"><div class="opt-icon">🎓</div> Étudiant(e)</button>
+      <button class="option" onclick="select(this,'q1','actif')"><div class="opt-icon">💼</div> Actif(ve) — salarié(e) ou indépendant(e)</button>
+      <button class="option" onclick="select(this,'q1','retraite')"><div class="opt-icon">🌿</div> Retraité(e)</button>
+      <button class="option" onclick="select(this,'q1','autre')"><div class="opt-icon">✨</div> Autre</button>
+    </div>
+    <div class="nav-btns"><button class="btn-next" id="next-1" onclick="nextStep(2)" disabled>Suivant →</button></div>
+  </div>
+
+  <!-- ÉTAPE 2 -->
+  <div class="step" id="step-2">
+    <div class="step-label">Question 2 / 7</div>
+    <h2>Tu as quel âge ?</h2>
+    <p>La Protection Civile recrute à partir de 16 ans.</p>
+    <div class="options">
+      <button class="option" onclick="select(this,'q2','moins16')"><div class="opt-icon">⚡</div> Moins de 16 ans (Cadets)</button>
+      <button class="option" onclick="select(this,'q2','16-25')"><div class="opt-icon">🔥</div> 16 – 25 ans</button>
+      <button class="option" onclick="select(this,'q2','26-40')"><div class="opt-icon">💪</div> 26 – 40 ans</button>
+      <button class="option" onclick="select(this,'q2','40plus')"><div class="opt-icon">🌟</div> Plus de 40 ans</button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-back" onclick="prevStep(1)">← Retour</button>
+      <button class="btn-next" id="next-2" onclick="nextStep(3)" disabled>Suivant →</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 3 -->
+  <div class="step" id="step-3">
+    <div class="step-label">Question 3 / 7</div>
+    <h2>Quelle est ta disponibilité ?</h2>
+    <p>Les missions se déroulent principalement le week-end.</p>
+    <div class="options">
+      <button class="option" onclick="select(this,'q3','top')"><div class="opt-icon">🟢</div> Disponible la plupart des week-ends</button>
+      <button class="option" onclick="select(this,'q3','moyen')"><div class="opt-icon">🟡</div> Disponible 1 à 2 week-ends par mois</button>
+      <button class="option" onclick="select(this,'q3','semaine')"><div class="opt-icon">📅</div> Plutôt disponible en semaine</button>
+      <button class="option" onclick="select(this,'q3','variable')"><div class="opt-icon">🔄</div> Disponibilité variable selon les mois</button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-back" onclick="prevStep(2)">← Retour</button>
+      <button class="btn-next" id="next-3" onclick="nextStep(4)" disabled>Suivant →</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 4 -->
+  <div class="step" id="step-4">
+    <div class="step-label">Question 4 / 7</div>
+    <h2>Qu'est-ce qui t'attire dans la Protection Civile ?</h2>
+    <p>Tu peux choisir plusieurs réponses.</p>
+    <div class="options" id="q4-options">
+      <button class="option multi" onclick="toggleMulti(this,'q4','secours')"><div class="opt-icon">🚑</div> Intervenir sur des postes de secours</button>
+      <button class="option multi" onclick="toggleMulti(this,'q4','formation')"><div class="opt-icon">📚</div> Apprendre les premiers secours</button>
+      <button class="option multi" onclick="toggleMulti(this,'q4','soutien')"><div class="opt-icon">🤲</div> Soutenir les populations en difficulté</button>
+      <button class="option multi" onclick="toggleMulti(this,'q4','equipe')"><div class="opt-icon">👥</div> Faire partie d'une équipe solidaire</button>
+      <button class="option multi" onclick="toggleMulti(this,'q4','drone')"><div class="opt-icon">🚁</div> Activités spécialisées (drones, moto, nautique…)</button>
+      <button class="option multi" onclick="toggleMulti(this,'q4','engagement')"><div class="opt-icon">🌍</div> M'engager pour ma communauté</button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-back" onclick="prevStep(3)">← Retour</button>
+      <button class="btn-next" id="next-4" onclick="nextStep(5)" disabled>Suivant →</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 5 -->
+  <div class="step" id="step-5">
+    <div class="step-label">Question 5 / 7</div>
+    <h2>As-tu des compétences ou un métier lié à la santé ou à la sécurité ?</h2>
+    <p>Ce n'est pas obligatoire — on forme tout le monde !</p>
+    <div class="options">
+      <button class="option" onclick="select(this,'q5','sante')"><div class="opt-icon">🏥</div> Oui, milieu médical / paramédical</button>
+      <button class="option" onclick="select(this,'q5','securite')"><div class="opt-icon">🛡️</div> Oui, sécurité / pompiers / armée</button>
+      <button class="option" onclick="select(this,'q5','psc')"><div class="opt-icon">✅</div> J'ai une formation premiers secours (PSC1…)</button>
+      <button class="option" onclick="select(this,'q5','aucun')"><div class="opt-icon">🌱</div> Non, je pars de zéro — et c'est très bien !</button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-back" onclick="prevStep(4)">← Retour</button>
+      <button class="btn-next" id="next-5" onclick="nextStep(6)" disabled>Suivant →</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 6 -->
+  <div class="step" id="step-6">
+    <div class="step-label">Question 6 / 7</div>
+    <h2>Comment as-tu entendu parler de nous ?</h2>
+    <p>Pour mieux comprendre comment vous nous trouvez !</p>
+    <div class="options">
+      <button class="option" onclick="select(this,'q6','instagram')"><div class="opt-icon">📸</div> Instagram / Réseaux sociaux</button>
+      <button class="option" onclick="select(this,'q6','bouche')"><div class="opt-icon">💬</div> Bouche à oreille</button>
+      <button class="option" onclick="select(this,'q6','evenement')"><div class="opt-icon">🎪</div> Lors d'un événement / DPS</button>
+      <button class="option" onclick="select(this,'q6','web')"><div class="opt-icon">🔍</div> Recherche internet</button>
+      <button class="option" onclick="select(this,'q6','autre')"><div class="opt-icon">✨</div> Autre</button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-back" onclick="prevStep(5)">← Retour</button>
+      <button class="btn-next" id="next-6" onclick="nextStep(7)" disabled>Suivant →</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 7 : RÉSULTAT + FORMULAIRE -->
+  <div class="step" id="step-7">
+    <div class="step-label">Résultat + Inscription</div>
+    <h2>🎉 Tu es fait(e) pour la PC24 !</h2>
+    <p>Tes réponses montrent une vraie motivation. Plus qu'une étape pour rencontrer l'équipe !</p>
+
+    <div class="score-card" id="score-card">
+      <div class="score-emoji" id="score-emoji">🔶</div>
+      <div class="score-title" id="score-title">Profil : Engagé(e) terrain</div>
+      <div class="score-text" id="score-text">Tu as le profil idéal pour rejoindre nos équipes de secouristes bénévoles. On t'attend !</div>
+    </div>
+
+    <div class="result-tag">📩 Laisse tes coordonnées pour qu'on te contacte</div>
+
+    <div class="form-group">
+      <label>Prénom et Nom *</label>
+      <input type="text" id="f-nom" placeholder="Ex : Marie Dupont" required>
+    </div>
+    <div class="form-group">
+      <label>Email *</label>
+      <input type="email" id="f-email" placeholder="ton@email.fr" required>
+    </div>
+    <div class="form-group">
+      <label>Téléphone</label>
+      <input type="tel" id="f-tel" placeholder="06 00 00 00 00">
+    </div>
+    <div class="form-group">
+      <label>Ville / Commune *</label>
+      <input type="text" id="f-ville" placeholder="Ex : Périgueux, Bergerac, Sarlat…" required>
+    </div>
+    <div class="form-group">
+      <label>Un mot sur ta motivation (optionnel)</label>
+      <textarea id="f-message" placeholder="Pourquoi tu veux rejoindre la PC24 ?"></textarea>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn-back" onclick="prevStep(6)">← Retour</button>
+      <button class="btn-next" onclick="submitForm()">Envoyer ma candidature 🚀</button>
+    </div>
+  </div>
+
+  <!-- SUCCÈS -->
+  <div class="step" id="step-success">
+    <div class="success-screen">
+      <div class="success-icon">🎉</div>
+      <h2>Candidature envoyée !</h2>
+      <p>Merci <strong id="success-prenom"></strong> ! Notre équipe va prendre contact avec toi très prochainement pour un premier échange.<br><br>En attendant, suis-nous sur Instagram <strong>@protectioncivile24</strong> pour découvrir notre quotidien !</p>
+      <button class="success-close" onclick="closeQuiz()">Fermer ✕</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const answers = {};
+let currentStep = 1;
+const totalSteps = 7;
+
+function openQuiz() {
+  document.getElementById('quiz-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  updateProgress(1);
+}
+
+function closeQuiz() {
+  document.getElementById('quiz-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function updateProgress(step) {
+  const pct = ((step - 1) / totalSteps) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  currentStep = n;
+  updateProgress(n);
+  document.querySelector('.quiz-box').scrollIntoView({behavior:'smooth'});
+}
+
+function nextStep(n) { showStep(n); }
+function prevStep(n) { showStep(n); }
+
+function select(btn, q, val) {
+  btn.closest('.options').querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[q] = val;
+  const nextBtn = document.getElementById('next-' + currentStep);
+  if (nextBtn) nextBtn.disabled = false;
+  // Auto-avance après 400ms
+  setTimeout(() => {
+    const nextBtn2 = document.getElementById('next-' + currentStep);
+    if (nextBtn2 && !nextBtn2.disabled) nextBtn2.click();
+  }, 500);
+}
+
+const multiAnswers = {};
+function toggleMulti(btn, q, val) {
+  if (!multiAnswers[q]) multiAnswers[q] = new Set();
+  btn.classList.toggle('selected');
+  if (multiAnswers[q].has(val)) multiAnswers[q].delete(val);
+  else multiAnswers[q].add(val);
+  answers[q] = Array.from(multiAnswers[q]).join(', ');
+  const nextBtn = document.getElementById('next-' + currentStep);
+  if (nextBtn) nextBtn.disabled = multiAnswers[q].size === 0;
+}
+
+function calcScore() {
+  let score = 0;
+  if (answers.q3 === 'top') score += 3;
+  else if (answers.q3 === 'moyen') score += 2;
+  else score += 1;
+  if (answers.q5 === 'sante' || answers.q5 === 'securite') score += 3;
+  else if (answers.q5 === 'psc') score += 2;
+  else score += 1;
+  const mots = (answers.q4 || '').split(',').length;
+  score += Math.min(mots, 3);
+  return score;
+}
+
+function updateScoreCard() {
+  const score = calcScore();
+  const emoji = document.getElementById('score-emoji');
+  const title = document.getElementById('score-title');
+  const text  = document.getElementById('score-text');
+  if (score >= 7) {
+    emoji.textContent = '⭐';
+    title.textContent = 'Profil : Secouriste confirmé(e)';
+    text.textContent  = 'Tu as les compétences et la dispo idéales. On va adorer t\'avoir dans l\'équipe !';
+  } else if (score >= 5) {
+    emoji.textContent = '🔶';
+    title.textContent = 'Profil : Engagé(e) terrain';
+    text.textContent  = 'Ta motivation et ta disponibilité sont parfaites pour intégrer nos équipes bénévoles.';
+  } else {
+    emoji.textContent = '🌱';
+    title.textContent = 'Profil : Futur(e) bénévole';
+    text.textContent  = 'Tu pars de zéro ? Parfait ! On te forme à tout. L\'essentiel, c\'est l\'envie d\'aider.';
+  }
+}
+
+function nextStep(n) {
+  if (n === 7) updateScoreCard();
+  showStep(n);
+}
+
+function submitForm() {
+  const nom    = document.getElementById('f-nom').value.trim();
+  const email  = document.getElementById('f-email').value.trim();
+  const ville  = document.getElementById('f-ville').value.trim();
+  if (!nom || !email || !ville) {
+    alert('Merci de remplir les champs obligatoires (Nom, Email, Ville).');
+    return;
+  }
+
+  // Construction du résumé quiz
+  const resume = `
+NOUVELLE CANDIDATURE PC24 — Quiz
+================================
+Nom : ${nom}
+Email : ${email}
+Téléphone : ${document.getElementById('f-tel').value || 'Non renseigné'}
+Ville : ${ville}
+Message : ${document.getElementById('f-message').value || 'Aucun'}
+
+RÉPONSES AU QUIZ :
+- Profil : ${answers.q1 || '-'}
+- Âge : ${answers.q2 || '-'}
+- Disponibilité : ${answers.q3 || '-'}
+- Motivations : ${answers.q4 || '-'}
+- Compétences : ${answers.q5 || '-'}
+- Source : ${answers.q6 || '-'}
+- Score : ${calcScore()}/9
+`;
+
+  // Envoi par mailto (à remplacer par un vrai backend / EmailJS)
+  const mailTo = 'communication@dordogne.protection-civile.org'; 
+  const subject = encodeURIComponent(`[PC24] Candidature bénévole — ${nom}`);
+  const body = encodeURIComponent(resume);
+  window.open(`mailto:${mailTo}?subject=${subject}&body=${body}`, '_blank');
+
+  // Afficher succès
+  document.getElementById('success-prenom').textContent = nom.split(' ')[0];
+  showStep('success');
+}
+</script>
+
+</body>
+</html>
